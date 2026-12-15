@@ -1,0 +1,125 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://PlayerController.gd" id="1_pl"]
+[ext_resource type="Script" path="res://CustomHUD.gd" id="2_hud"]
+[ext_resource type="Script" path="res://DayNightSunset.gd" id="3_dn"]
+[ext_resource type="Shader" path="res://sunset_clouds.gdshader" id="4_sky"]
+[ext_resource type="Shader" path="res://ocean_water.gdshader" id="5_sea"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("4_sky")
+
+[sub_resource type="Sky" id="Sky_sunset"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_sunset")
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.65
+fog_enabled = true
+fog_light_color = Color(0.95, 0.62, 0.42, 1)
+fog_density = 0.0018
+
+[node name="MainWorld" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.96, 0.28, 0, -0.28, 0.96, 0, 25, 0)
+light_color = Color(1, 0.78, 0.56, 1)
+light_energy = 1.6
+shadow_enabled = true
+script = ExtResource("3_dn")
+
+[node name="Ocean" type="MeshInstance3D" parent="."]
+transform = Transform3D(400, 0, 0, 0, 1, 0, 0, 0, 400, 180, -0.5, 0)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("1_pl")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+spring_length = 3.4
+
+[node name="Camera3D" type="Camera3D" parent="Player/SpringArm3D"]
+current = true
+
+[node name="VisualRoot" type="Node3D" parent="Player"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("2_hud")
+
+[node name="TopLeftCluster" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 260.0
+offset_bottom = 220.0
+
+[node name="MinimapButton" type="Button" parent="HUD/TopLeftCluster"]
+layout_mode = 0
+offset_right = 136.0
+offset_bottom = 136.0
+text = "MAP"
+
+[node name="HealthBar" type="ProgressBar" parent="HUD/TopLeftCluster"]
+layout_mode = 0
+offset_top = 144.0
+offset_right = 136.0
+offset_bottom = 166.0
+value = 100.0
+
+[node name="StarsLabel" type="Label" parent="HUD/TopLeftCluster"]
+layout_mode = 0
+offset_left = 146.0
+offset_top = 8.0
+offset_right = 240.0
+offset_bottom = 36.0
+text = ""
+
+[node name="FullMapOverlay" type="Control" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="MapCanvas" type="ColorRect" parent="HUD/FullMapOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.12, 0.18, 0.92)
+
+[node name="WaypointPin" type="ColorRect" parent="HUD/FullMapOverlay/MapCanvas"]
+visible = false
+layout_mode = 0
+offset_right = 16.0
+offset_bottom = 16.0
+color = Color(1, 0.25, 0.55, 1)
+
+[node name="CustomizerBar" type="HBoxContainer" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 16.0
+offset_right = 120.0
+offset_bottom = 52.0
+
+[node name="ActionButtons" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[connection signal="pressed" from="HUD/TopLeftCluster/MinimapButton" to="HUD" method="_on_minimap_pressed"]
+[connection signal="gui_input" from="HUD/FullMapOverlay/MapCanvas" to="HUD" method="_on_map_canvas_gui_input"]
