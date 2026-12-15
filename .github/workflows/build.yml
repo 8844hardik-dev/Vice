@@ -17,8 +17,11 @@ jobs:
       image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Import Assets
-        run: godot --headless --import --quit
+      - name: Link Export Templates & Import
+        run: |
+          mkdir -p ~/.local/share/godot
+          ln -sfn /root/.local/share/godot/export_templates ~/.local/share/godot/export_templates
+          godot --headless --import --quit
       - name: Export Web Preview
         run: |
           mkdir -p build/web
@@ -45,8 +48,11 @@ jobs:
       image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Import Assets
-        run: godot --headless --import --quit
+      - name: Link Export Templates & Import
+        run: |
+          mkdir -p ~/.local/share/godot
+          ln -sfn /root/.local/share/godot/export_templates ~/.local/share/godot/export_templates
+          godot --headless --import --quit
       - name: Export Android APK
         run: |
           mkdir -p build/android
